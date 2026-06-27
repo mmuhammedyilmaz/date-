@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benimle Çıkar Mısın?</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdf2f8; /* Uçuk pembe arka plan */
+            color: #831843;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: #be185d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: #fbcfe8;
+            color: #831843;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background-color: #f472b6;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn.selected {
+            background-color: #db2777;
+            color: white;
+        }
+
+        /* "Hayır" butonu için özel ayar */
+        #btnNo {
+            position: absolute;
+            background-color: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .option-card {
+            border: 2px solid #fbcfe8;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-card:hover {
+            background-color: #fdf2f8;
+        }
+
+        .option-card.selected {
+            border-color: #db2777;
+            background-color: #fbcfe8;
+        }
+
+        input[type="date"] {
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #fbcfe8;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            color: #831843;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="step1" class="container step">
+        <h1>Benimle bir yemeğe çıkar mısın? 💌</h1>
+        <div style="position: relative; width: 100%; height: 100px; display: flex; justify-content: center; align-items: center;">
+            <button class="btn" onclick="nextStep(2)">Evet! 💕</button>
+            <button id="btnNo" class="btn" onmouseover="moveButton()">Hayır</button>
+        </div>
+    </div>
+
+    <div id="step2" class="container step hidden">
+        <h1>Ne zaman buluşalım? 🗓️</h1>
+        <input type="date" id="datePicker">
+        
+        <div class="options-grid" id="timeGrid">
+            <div class="option-card" onclick="selectOption('time', 'Sabah ☀️', this)">Sabah ☀️</div>
+            <div class="option-card" onclick="selectOption('time', 'Öğleden Sonra 🌤️', this)">Öğleden Sonra 🌤️</div>
+            <div class="option-card" onclick="selectOption('time', 'Akşam 🌙', this)">Akşam 🌙</div>
+            <div class="option-card" onclick="selectOption('time', 'Gece ✨', this)">Gece ✨</div>
+        </div>
+        <button class="btn" onclick="nextStep(3)">Devam Et ➡️</button>
+    </div>
+
+    <div id="step3" class="container step hidden">
+        <h1>Canın ne çekiyor? 🍕</h1>
+        <div class="options-grid" id="foodGrid">
+            <div class="option-card" onclick="selectOption('food', 'Pizza Gecesi 🍕', this)">Pizza 🍕</div>
+            <div class="option-card" onclick="selectOption('food', 'Şık bir Sushi 🍣', this)">Sushi 🍣</div>
+            <div class="option-card" onclick="selectOption('food', 'Burger & Patates 🍔', this)">Burger 🍔</div>
+            <div class="option-card" onclick="selectOption('food', 'Kahve & Tatlı ☕', this)">Kahve & Tatlı ☕</div>
+        </div>
+        <button class="btn" onclick="nextStep(4)">Planla! ✨</button>
+    </div>
+
+    <div id="step4" class="container step hidden">
+        <h1>Harika! Anlaştık. ❤️</h1>
+        <p>Sabırsızlanıyorum! İşte planımız:</p>
+        <div style="background: #fdf2f8; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px;">
+            <p><strong>📅 Tarih:</strong> <span id="finalDate">-</span></p>
+            <p><strong>⏰ Zaman:</strong> <span id="finalTime">-</span></p>
+            <p><strong>🍽️ Plan:</strong> <span id="finalFood">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Seçimleri tutacağımız değişkenler
+        let selections = {
+            date: '',
+            time: '',
+            food: ''
+        };
+
+        // Hayır butonunu kaçıran fonksiyon
+        function moveButton() {
+            const btn = document.getElementById('btnNo');
+            const container = document.getElementById('step1');
+            
+            // Konteyner sınırları içinde rastgele yeni koordinatlar belirle
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = btn.getBoundingClientRect();
+            
+            const maxX = containerRect.width - btnRect.width - 40;
+            const maxY = containerRect.height - btnRect.height - 40;
+            
+            const randomX = Math.floor(Math.random() * maxX) + 20;
+            const randomY = Math.floor(Math.random() * maxY) + 20;
+
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+        }
+
+        // Seçenekleri işaretleme fonksiyonu
+        function selectOption(category, value, element) {
+            selections[category] = value;
+            
+            // Aynı gruptaki diğer kartların seçimini kaldır
+            const siblings = element.parentElement.children;
+            for(let card of siblings) {
+                card.classList.remove('selected');
+            }
+            
+            // Tıklananı seçili yap
+            element.classList.add('selected');
+        }
+
+        // Sayfalar arası geçiş fonksiyonu
+        function nextStep(step) {
+            // Önceki adımı gizle
+            document.querySelectorAll('.step').forEach(el => el.classList.add('hidden'));
+            
+            // Yeni adımı göster
+            document.getElementById('step' + step).classList.remove('hidden');
+
+            // Eğer son aşamaya geldiysek sonuçları yazdır
+            if(step === 4) {
+                const dateInput = document.getElementById('datePicker').value;
+                // Eğer tarih seçilmediyse bugünün tarihini al
+                selections.date = dateInput ? dateInput : "Belirlenmedi";
+                
+                document.getElementById('finalDate').innerText = selections.date;
+                document.getElementById('finalTime').innerText = selections.time || "Fark etmez";
+                document.getElementById('finalFood').innerText = selections.food || "Bana uyar";
+            }
+        }
+    </script>
+
+</body>
+</html>
